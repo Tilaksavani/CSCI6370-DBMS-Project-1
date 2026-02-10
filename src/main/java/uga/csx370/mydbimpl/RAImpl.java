@@ -248,10 +248,79 @@ public class RAImpl implements RA {
 
     @Override
     public Relation join(Relation rel1, Relation rel2) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'join'");
-    }
+        if (rel1 == null || rel2 == null) {
+            throw new IllegalArgumentException("Relation(s) cannot be null");
+        } //if
 
+        List<String> attrs1 = rel1.getAttrs();
+        List<String> attrs2 = rel2.getAttrs();
+        List<String> common = new ArrayList<>();
+        for (String a : attrs1) {
+            if (rel2.hasAttr(a)) common.add(a);
+        }
+    
+        // No common attributes 
+        if (common.isEmpty()) {
+            return cartesianProduct(rel1, rel2);
+        }
+    
+        // all rel1 attrs, then rel2-only attrs
+        List<String> resultAttrs = new ArrayList<>(attrs1);
+        List<Type> resultTypes = new ArrayList<>(rel1.getTypes());
+        List<Integer> appendFromRel2 = new ArrayList<>();
+      
+        for (int i = 0; i < attrs2.size(); i++) {
+            if (!rel1.hasAttr(attrs2.get(i))) {
+                resultAttrs.add(attrs2.get(i));
+                resultTypes.add(rel2.getTypes().get(i));
+                appendFromRel2.add(i);
+            } //if
+        } //for
+    
+        Relation result = new RelationBuilder()
+                .attributeNames(resultAttrs)
+                .attributeTypes(resultTypes)
+                .build();
+    
+        for (int i = 0; i < rel1.getSize(); i++) {
+            List<Cell> r1 = rel1.getRow(i);
+            
+            for (int j = 0; j < rel2.getSize(); j++) {
+                List<Cell> r2 = rel2.getRow(j);
+                boolean same = true;
+                
+                for (String a : common) {
+                    if (!cellsEqual(r1.get(rel1.getAttrIndex(a)), r2.get(rel2.getAttrIndex(a)))) {
+                        same = false;
+                        break;
+                    } //if
+                } //for
+                
+                if (same) {
+                    List<Cell> row = new ArrayList<>(r1);
+                    for (int k : appendFromRel2) row.add(r2.get(k));
+                    result.insert(row);
+                } //if
+
+            } //for
+        } //for
+
+        return result;
+    } //join
+
+    // helper method for join
+    private boolean cellsEqual(Cell c1, Cell c2) {
+        if (c1.getType() != c2.getType()) return false;
+        
+        switch (c1.getType()) {
+            case INTEGER:  return c1.getAsInt() == c2.getAsInt();
+            case DOUBLE:   return Double.compare(c1.getAsDouble(), c2.getAsDouble()) == 0;
+            case STRING:   return c1.getAsString().equals(c2.getAsString());
+            default:       return false;
+        } //switch
+    } //cellsEqual
+
+    // helper method for join
     @Override
     public Relation join(Relation rel1, Relation rel2, Predicate p) {
         if (rel1 == null || rel2 == null || p == null) {
