@@ -16,9 +16,23 @@ public class RAImpl implements RA {
 
     @Override
     public Relation select(Relation rel, Predicate p) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'select'");
-    }
+        if (rel == null || p == null) {
+            throw new IllegalArgumentException("Relation and predicate cannot be null");
+        } //if
+
+        RelationBuilder builder = new RelationBuilder()
+            .attributeNames(rel.getAttrs())
+            .attributeTypes(rel.getTypes());
+        Relation result = builder.build();
+
+        for (int i = 0; i < rel.getSize(); i++) {
+            if (p.check(rel.getRow(i))) {
+                result.insert(rel.getRow(i));
+            } //if
+        } //for
+
+        return result;
+    } // Select
 
     @Override
     public Relation project(Relation rel, List<String> attrs) {
@@ -71,7 +85,7 @@ public class RAImpl implements RA {
                     }
                 }
                 
-        return result; //return result
+        return result; 
     }
 
     @Override
@@ -191,16 +205,18 @@ public class RAImpl implements RA {
 
     @Override
     public Relation cartesianProduct(Relation rel1, Relation rel2) {
+        if (rel1 == null || rel2 == null) {
+            throw new IllegalArgumentException("Relations cannot be null");
+        } //if
+
+        if (hasCommonAttribute(rel1, rel2)) {
+            throw new IllegalArgumentException("rel1 and rel2 have common attributes");
+        } //if
+
         // 1) attribute names
         List<String> newAttrNames = new ArrayList<>();
-
-        for (String attr : rel1.getAttrs()) {
-            newAttrNames.add(attr);
-        }
-
-        for (String attr : rel2.getAttrs()) {
-            newAttrNames.add("R2_" + attr);
-        }
+        newAttrNames.addAll(rel1.getAttrs());
+        newAttrNames.addAll(rel2.getAttrs());
 
         // 2) attribute types
         List<Type> newAttrTypes = new ArrayList<>();
@@ -238,8 +254,27 @@ public class RAImpl implements RA {
 
     @Override
     public Relation join(Relation rel1, Relation rel2, Predicate p) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'join'");
+        if (rel1 == null || rel2 == null || p == null) {
+            throw new IllegalArgumentException("Relation and predicate cannot be null");
+        } //if
+
+        if (hasCommonAttribute(rel1, rel2)) {
+            throw new IllegalArgumentException("rel1 and rel2 have common attributes");
+        }
+
+        Relation result = cartesianProduct(rel1, rel2);
+        
+        return select(result, p);
+    }
+
+    // helper method for join 
+    private boolean hasCommonAttribute(Relation rel1, Relation rel2) {
+        for (String attr : rel1.getAttrs()) {
+            if (rel2.hasAttr(attr)) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }

@@ -12,6 +12,8 @@ import uga.csx370.mydb.Relation;
 import uga.csx370.mydb.RelationBuilder;
 import uga.csx370.mydb.Type;
 import uga.csx370.mydb.RA;
+import uga.csx370.mydb.Predicate;
+
 
 public class Driver {
 
@@ -23,6 +25,7 @@ public class Driver {
         // After creating the table, data is loaded from a CSV file.
         // Path should be replaced with a correct file path for a compatible
         // CSV file.
+
         Relation rel1 = new RelationBuilder()
                 .attributeNames(List.of("Col01_Name", "Col02_Name", "Col03_Name"))
                 .attributeTypes(List.of(Type.INTEGER, Type.STRING, Type.DOUBLE))
@@ -30,7 +33,48 @@ public class Driver {
         rel1.loadData("/path/to/exported/csv_file");
         rel1.print();
 
+
+        /* TESTING CODE (Uncomment to test)
+        // 1. Building relation + loading data
+        Relation rel = new RelationBuilder()
+                .attributeNames(List.of("ID", "name", "dept_name", "salary"))
+                .attributeTypes(List.of(Type.STRING, Type.STRING, Type.STRING, Type.DOUBLE))
+                .build();
+        rel.loadData("/Users/andytadesse/instructor_exports/mysql-files/instructor_export.csv");
+        System.out.println("--- Original table ---");
+        rel.print();
+
+        RA ra = new RAImpl();
+
+        // --- Predicate 1: salary > 70000 (DOUBLE) ---
+        Predicate salaryOver70k = row -> row.get(3).getAsDouble() > 70000.0;
+        Relation r1 = ra.select(rel, salaryOver70k);
+        System.out.println("--- Select: salary > 70000 ---");
+        r1.print();
+        */
+
         /*
+        // --- Predicate 2: dept_name = "Comp. Sci." (STRING equality) ---
+        Predicate compSciDept = row -> "Comp. Sci.".equals(row.get(2).getAsString());
+        Relation r2 = ra.select(rel, compSciDept);
+        System.out.println("--- Select: dept_name = 'Comp. Sci.' ---");
+        r2.print();
+
+        // --- Predicate 3: name starts with "C" (STRING) ---
+        Predicate nameStartsWithC = row -> row.get(1).getAsString().startsWith("C");
+        Relation r3 = ra.select(rel, nameStartsWithC);
+        System.out.println("--- Select: name starts with 'C' ---");
+        r3.print();
+
+        // --- Predicate 4: ID = "12121" (STRING) ---
+        Predicate idEquals = row -> "12121".equals(row.get(0).getAsString());
+        Relation r4 = ra.select(rel, idEquals);
+        System.out.println("--- Select: ID = '12121' ---");
+        r4.print();
+        */
+
+
+        /* TESTING CODE (Uncomment to test)
         // --- Table 1: instructor ---
         // System.out.println("myid: 811154351");
 
