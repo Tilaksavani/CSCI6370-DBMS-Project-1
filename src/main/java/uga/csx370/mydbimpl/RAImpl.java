@@ -163,14 +163,60 @@ public class RAImpl implements RA {
 
     @Override
     public Relation intersect(Relation rel1, Relation rel2) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'intersect'");
-    }
+
+           // schema compatibility check
+           if (!rel1.getAttrs().equals(rel2.getAttrs()) || ! rel1.getTypes().equals(rel2.getTypes())) {
+               throw new IllegalArgumentException("intersect: schema mismatch");
+           }
+
+           Relation result = new RelationBuilder()
+                    .attributeNames(rel1.getAttrs())
+                    .attributeTypes(rel1.getTypes())
+                    .build();
+
+           Set<List<Cell>> s2 = new HashSet<>();
+           for (int i = 0; i < rel2.getSize(); i++) {
+               s2.add(rel2.getRow(i));
+           }
+
+           Set<List<Cell>> added = new HashSet<>();
+           for (int i = 0; i < rel1.getSize(); i++) {
+               List<Cell> row = rel1.getRow(i);
+               if (s2.contains(row) && added.add(row)) {
+                  result.insert(row);
+               }
+           }
+
+           return result;
+     }
 
     @Override
     public Relation diff(Relation rel1, Relation rel2) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'diff'");
+
+           // schema compatibility check
+           if (!rel1.getAttrs().equals(rel2.getAttrs()) || !rel1.getTypes().equals(rel2.getTypes())) {
+                    throw new IllegalArgumentException("diff: schema mismatch");
+           }
+
+           Relation result = new RelationBuilder()
+                    .attributeNames(rel1.getAttrs())
+                    .attributeTypes(rel1.getTypes())
+                    .build();
+
+           Set<List<Cell>> s2 = new HashSet<>();
+           for (int i = 0; i < rel2.getSize(); i++) {
+                    s2.add(rel2.getRow(i));
+           }
+
+           Set<List<Cell>> added = new HashSet<>();
+           for (int i = 0; i < rel1.getSize(); i++) {
+                    List<Cell> row = rel1.getRow(i);
+                    if (!s2.contains(row) && added.add(row)) {
+                           result.insert(row);
+                    }
+           }
+
+           return result;
     }
 
     @Override
