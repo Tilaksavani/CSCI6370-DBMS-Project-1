@@ -114,6 +114,72 @@ public class Driver {
         Relation cartesian = ra.cartesianProduct(rel1, rel2);
         cartesian.print();
         */
+
+        //Relation student = new RelationBuilder()
+        //      .attributeNames(List.of("ID", "name", "dept_name", "tot_cred"))
+        //         .attributeTypes(List.of(Type.STRING, Type.STRING, Type.STRING, Type.STRING))
+         //       .build();
+        //student.loadData("/Users/pavanramnandigam/cs_project_exports/mysql-files/student_export.csv");
+
+        //Relation takes = new RelationBuilder()
+        //        .attributeNames(List.of("ID", "course_id", "sec_id", "semester", "year", "grade"))
+        //        .attributeTypes(List.of(Type.STRING, Type.STRING, Type.STRING, Type.STRING, Type.STRING, Type.STRING))
+        //        .build();
+        //takes.loadData("/Users/pavanramnandigam/cs_project_exports/mysql-files/takes_export.csv");
+
+        //Relation course = new RelationBuilder()
+        //        .attributeNames(List.of("course_id", "title", "dept_name", "credits"))
+        //        .attributeTypes(List.of(Type.STRING, Type.STRING, Type.STRING, Type.STRING))
+        //        .build();
+        //course.loadData("/Users/pavanramnandigam/cs_project_exports/mysql-files/course_export.csv");
+
+        // ============================================================
+        // Query 1 (INTERSECTION) - uses 3 tables: student, takes, course
+        // ============================================================
+        
+        //System.out.println("(INTERSECTION):");
+        //System.out.println("Find students who have taken courses in BOTH Fall and Spring semesters.");
+
+        //Relation st = engine.join(student, takes);
+        //Relation stc = engine.join(st, course); // 3 tables total
+
+        //int semIdx = stc.getAttrIndex("semester");
+
+        //Relation fall = engine.select(stc, row -> row.get(semIdx).getAsString().equals("Fall"));
+        //Relation fallIDs = engine.project(fall, List.of("ID", "name"));
+
+        //Relation spring = engine.select(stc, row -> row.get(semIdx).getAsString().equals("Spring"));
+        //Relation springIDs = engine.project(spring, List.of("ID", "name"));
+
+        //Relation q1 = engine.intersect(fallIDs, springIDs);
+        //q1.print();
+        //System.out.println();
+
+        // ============================================================
+        // Query 2 (DIFFERENCE) - uses 3 tables: student, takes, course
+        // ============================================================
+        //System.out.println("(DIFFERENCE):");
+        //System.out.println("Find students who have NEVER taken a course offered by their OWN department.");
+
+        // rename dept_name to avoid natural join on dept_name
+        //Relation studentR = engine.rename(student, List.of("dept_name"), List.of("s_dept"));
+        //Relation courseR  = engine.rename(course,  List.of("dept_name"), List.of("c_dept"));
+
+        //Relation st2 = engine.join(studentR, takes);
+        //Relation stc2 = engine.join(st2, courseR); // 3 tables total
+
+        //int sIdx = stc2.getAttrIndex("s_dept");
+        //int cIdx = stc2.getAttrIndex("c_dept");
+
+        //Relation tookOwnDept = engine.select(stc2,
+        //        row -> row.get(sIdx).getAsString().equals(row.get(cIdx).getAsString()));
+
+        //Relation allStudents = engine.project(student, List.of("ID", "name"));
+        //Relation ownDeptStudents = engine.project(tookOwnDept, List.of("ID", "name"));
+
+        //Relation q2 = engine.diff(allStudents, ownDeptStudents);
+        //q2.print();
+        //System.out.println();//
     }
 
 }
