@@ -180,6 +180,89 @@ public class Driver {
         //Relation q2 = engine.diff(allStudents, ownDeptStudents);
         //q2.print();
         //System.out.println();//
+
+        // ============================================================
+        // Query 3 (RENAME) - instructor, teaches, course
+        // ============================================================
+
+        System.out.println("(RENAME QUERY):");
+        System.out.println("Find instructor names and course titles where instructor teaches a course from their own department.");
+
+        Relation instructor = new RelationBuilder()
+                        .attributeNames(List.of("ID", "name", "dept_name", "salary"))
+                        .attributeTypes(List.of(Type.STRING, Type.STRING, Type.STRING, Type.DOUBLE))
+                        .build();
+        instructor.loadData("C:/Users/tilak/Desktop/DBMS/Assignment 2/mysql-files/instructor_export.csv");
+
+        Relation teaches = new RelationBuilder()
+                        .attributeNames(List.of("ID", "course_id", "sec_id", "semester", "year"))
+                        .attributeTypes(List.of(Type.STRING, Type.STRING, Type.STRING, Type.STRING,
+                                        Type.STRING))
+                        .build();
+        teaches.loadData("C:/Users/tilak/Desktop/DBMS/Assignment 2/mysql-files/teaches_export.csv");
+
+        Relation course = new RelationBuilder()
+                        .attributeNames(List.of("course_id", "title", "dept_name", "credits"))
+                        .attributeTypes(List.of(Type.STRING, Type.STRING, Type.STRING, Type.STRING))
+                        .build();
+        course.loadData("C:/Users/tilak/Desktop/DBMS/Assignment 2/mysql-files/course_export.csv");
+
+        RA engine = new RAImpl();
+
+        // Rename dept_name in course
+        Relation courseRenamed = engine.rename(
+                        course,
+                        List.of("dept_name"),
+                        List.of("course_dept"));
+
+        Relation it = engine.join(instructor, teaches);
+
+        Relation itc = engine.join(it, courseRenamed);
+
+        int instrDeptIdx = itc.getAttrIndex("dept_name");
+        int courseDeptIdx = itc.getAttrIndex("course_dept");
+
+        Relation filtered = engine.select(itc,
+                        row -> row.get(instrDeptIdx).getAsString()
+                                        .equals(row.get(courseDeptIdx).getAsString()));
+
+        Relation qA = engine.project(filtered, List.of("name", "title"));
+        qA.print();
+        System.out.println();
+
+        // ============================================================
+        // Query 2 (CARTESIAN PRODUCT) - instructor, department
+        // ============================================================
+
+        System.out.println("(CARTESIAN PRODUCT QUERY):");
+        System.out.println("Find instructor names and department buildings where department budget > 800000.");
+
+        Relation department = new RelationBuilder()
+                        .attributeNames(List.of("dept_name", "building", "budget"))
+                        .attributeTypes(List.of(Type.STRING, Type.STRING, Type.DOUBLE))
+                        .build();
+        department.loadData("C:/Users/tilak/Desktop/DBMS/Assignment 2/mysql-files/department_export.csv");
+
+        Relation departmentRenamed = engine.rename(
+                        department,
+                        List.of("dept_name"),
+                        List.of("dept_name_dept"));
+
+        Relation cross = engine.cartesianProduct(instructor, departmentRenamed);
+
+        int instrDept = cross.getAttrIndex("dept_name");
+        int deptDept = cross.getAttrIndex("dept_name_dept");
+        int budgetIdx = cross.getAttrIndex("budget");
+
+        Relation selected = engine.select(cross,
+                        row -> row.get(instrDept).getAsString()
+                                        .equals(row.get(deptDept).getAsString())
+                                        && row.get(budgetIdx).getAsDouble() > 800000.0);
+
+        Relation qB = engine.project(selected, List.of("name", "building"));
+        qB.print();
+        System.out.println();
+
     }
 
 }
