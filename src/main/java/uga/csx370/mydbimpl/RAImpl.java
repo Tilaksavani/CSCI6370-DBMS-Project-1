@@ -224,6 +224,11 @@ public class RAImpl implements RA {
         if (origAttr.size() != renamedAttr.size()) {
             throw new IllegalArgumentException("Attribute lists must have same size");
         }
+        for (String attr : origAttr) {
+            if (!rel.hasAttr(attr)) {
+                throw new IllegalArgumentException("Attribute '" + attr + "' not present in relation");
+            }
+        }
 
         List<String> newAttrNames = new ArrayList<>();
         for (String attr : rel.getAttrs()) {
