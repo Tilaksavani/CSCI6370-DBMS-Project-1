@@ -205,6 +205,33 @@ public class Driver {
         Relation qB = engine.project(selected, List.of("name", "building"));
         qB.print();
         System.out.println();
+
+
+        // ============================================================
+        // Query 5 (UNION) - instructor, student, department
+        // ============================================================
+
+        System.out.println("(UNION):");
+        System.out.println("Find all instructors and students in departments located in the 'Science' building.");
+
+        // Step 1: Get departments in Science building
+        int buildingIdx = department.getAttrIndex("building");
+        Relation scienceDepts = engine.select(department, 
+            row -> row.get(buildingIdx).getAsString().contains("Science"));
+        Relation scienceDeptNames = engine.project(scienceDepts, List.of("dept_name"));
+
+        // Step 2: Get instructors in those departments (using department table!)
+        Relation instructorsInScience = engine.join(instructor, scienceDeptNames);
+        Relation instructorNames = engine.project(instructorsInScience, List.of("name"));
+
+        // Step 3: Get students in those departments (using department table!)
+        Relation studentsInScience = engine.join(student, scienceDeptNames);
+        Relation studentNames = engine.project(studentsInScience, List.of("name"));
+
+        // Step 4: UNION them
+        Relation allPeople = engine.union(instructorNames, studentNames);
+        allPeople.print();
+        System.out.println();
         
     } //main
 
