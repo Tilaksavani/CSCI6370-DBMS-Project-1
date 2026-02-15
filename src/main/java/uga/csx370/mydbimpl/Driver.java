@@ -179,7 +179,7 @@ public class Driver {
 
         
         // ============================================================
-        // Query 4 (CARTESIAN PRODUCT) - instructor, teaches, department (3 tables)
+        // Query 4 (CARTESIAN PRODUCT) - instructor, teaches, department 
         // ============================================================
 
         System.out.println("(CARTESIAN PRODUCT QUERY):");
@@ -212,23 +212,53 @@ public class Driver {
         // ============================================================
 
         System.out.println("(UNION):");
-        System.out.println("Find all instructors and students in departments located in the 'Science' building.");
+        System.out.println("Find all instructors and students in departments in the 'Whitman' building whose name starts with 'A' or 'B'.");
 
         int buildingIdx = department.getAttrIndex("building");
-        Relation scienceDepts = engine.select(department, 
-            row -> row.get(buildingIdx).getAsString().contains("Science"));
-        Relation scienceDeptNames = engine.project(scienceDepts, List.of("dept_name"));
+        Relation deptsInBuilding = engine.select(department,
+                row -> row.get(buildingIdx).getAsString().equals("Whitman"));
+        Relation deptNamesInBuilding = engine.project(deptsInBuilding, List.of("dept_name"));
 
-        Relation instructorsInScience = engine.join(instructor, scienceDeptNames);
-        Relation instructorNames = engine.project(instructorsInScience, List.of("name"));
+        Relation instructorsInBuilding = engine.join(instructor, deptNamesInBuilding);
+        Relation instructorNames = engine.project(instructorsInBuilding, List.of("name"));
+        int nameIdx = instructorNames.getAttrIndex("name");
+        Relation instructorNamesFiltered = engine.select(instructorNames, row -> {
+            String n = row.get(nameIdx).getAsString();
+            return n.startsWith("A") || n.startsWith("B");
+        });
 
-        Relation studentsInScience = engine.join(student, scienceDeptNames);
-        Relation studentNames = engine.project(studentsInScience, List.of("name"));
+        Relation studentsInBuilding = engine.join(student, deptNamesInBuilding);
+        Relation studentNames = engine.project(studentsInBuilding, List.of("name"));
+        Relation studentNamesFiltered = engine.select(studentNames, row -> {
+            String n = row.get(nameIdx).getAsString();
+            return n.startsWith("A") || n.startsWith("B");
+        });
 
-        Relation allPeople = engine.union(instructorNames, studentNames);
+        Relation allPeople = engine.union(instructorNamesFiltered, studentNamesFiltered);
         allPeople.print();
         System.out.println();
-        
+
+        // ============================================================
+        // Query 6 (RENAME + JOIN) - student, advisor, instructor 
+        // ============================================================
+        System.out.println("(RENAME + JOIN):");
+        System.out.println("Find student names and their advisor names for Biology students whose name starts with 'A'.");
+
+        Relation studentForAdv = engine.rename(student, List.of("ID", "name", "dept_name"), List.of("s_ID", "student_name", "s_dept"));
+        Relation instructorForAdv = engine.rename(instructor, List.of("ID", "name"), List.of("i_ID", "advisor_name"));
+
+        Relation stAdv = engine.join(studentForAdv, advisor);
+        Relation stAdvInst = engine.join(stAdv, instructorForAdv);
+
+        int sDeptIdx = stAdvInst.getAttrIndex("s_dept");
+        int studentNameIdx = stAdvInst.getAttrIndex("student_name");
+        Relation filteredAdv = engine.select(stAdvInst, row ->
+                row.get(sDeptIdx).getAsString().equals("Biology")
+                        && row.get(studentNameIdx).getAsString().startsWith("A"));
+        Relation q6 = engine.project(filteredAdv, List.of("student_name", "advisor_name"));
+        q6.print();
+        System.out.println();
+
     } //main
 
 } //Driver
