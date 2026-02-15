@@ -20,7 +20,7 @@
 ### Rohan Annamalai
 - Implemented `project(Relation rel, List<String> attrs)`
 - Implemented `union(Relation rel1, Relation rel2)`
-- Implemented Query #5 
+- Implemented Query #5 and Query #7
 
 ### Tilak Arunbhai Savani
 - Implemented `rename(Relation rel, List<String> origAttr, List<String> renamedAttr)`
