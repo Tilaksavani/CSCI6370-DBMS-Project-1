@@ -259,6 +259,34 @@ public class Driver {
         q6.print();
         System.out.println();
 
+
+        // ============================================================
+        // Query 7 (PROJECT + UNION) - course, section, department, classroom
+        // ============================================================
+        
+        System.out.println("(PROJECT + UNION):");
+        System.out.println("Find all courses (ID and title) that meet in rooms with capacity > 50 OR are offered by departments with budget > $1,000,000.");
+
+        Relation largeClassrooms = engine.select(classroom,
+            row -> row.get(classroom.getAttrIndex("capacity")).getAsInt() > 50);
+        Relation largeRooms = engine.project(largeClassrooms, List.of("building", "room_number"));
+        
+        Relation sectionsInLargeRooms = engine.join(section, largeRooms);
+        Relation coursesInLargeRooms = engine.project(sectionsInLargeRooms, List.of("course_id"));
+        Relation coursesLargeWithTitle = engine.join(coursesInLargeRooms, course);
+        Relation largeRoomCourses = engine.project(coursesLargeWithTitle, List.of("course_id", "title"));
+
+        Relation highBudgetDepts = engine.select(department,
+            row -> row.get(department.getAttrIndex("budget")).getAsDouble() > 1000000);
+        Relation highBudgetDeptNames = engine.project(highBudgetDepts, List.of("dept_name"));
+        
+        Relation coursesHighBudget = engine.join(course, highBudgetDeptNames);
+        Relation highBudgetCourses = engine.project(coursesHighBudget, List.of("course_id", "title"));
+
+        Relation allCourses = engine.union(largeRoomCourses, highBudgetCourses);
+        allCourses.print();
+        System.out.println();
+
     } //main
 
 } //Driver
